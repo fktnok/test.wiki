@@ -137,3 +137,28 @@ class ParkingCutIn(BasicScenario):
 
         return sequence
 
+<scenario name="ParkingCutIn_1" type="ParkingCutIn">
+    <!-- 駐車車両が割り込む距離 -->
+    <cut_in_distance value="35" />
+    
+    <!-- ブロッカー車両の距離 -->
+    <blocker_distance value="28" />
+    
+    <!-- 割り込む車両の速度 -->
+    <adversary_speed value="13.0" />
+    
+    <!-- 自車両が反応するまでの時間 -->
+    <reaction_time value="2.35" />
+    
+    <!-- 割り込みがトリガーされるまでの最小距離 -->
+    <min_trigger_dist value="10.0" />
+    
+    <!-- 割り込み後の終了距離 -->
+    <end_distance value="30" />
+    
+    <!-- 追加のスペース（オプション） -->
+    <extra_space value="20" />
+
+    <!-- 駐車車両の初期位置 -->
+    <location x="3572.6" y="880.6" z="177.5" yaw="180.3" />
+</scenario>
