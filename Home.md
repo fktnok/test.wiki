@@ -159,3 +159,48 @@ class ParkingCutIn(BasicScenario):
         削除時にすべてのアクターを削除
         """
         self.remove_all_actors()
+
+def _initialize_actors(self, config):
+    """
+    カスタム初期化
+    """
+    # ブロッカービークルのスポーン
+    blocker_wps = self._wmap.get_waypoint(self._trigger_location).next(self._blocker_distance)
+    if not blocker_wps:
+        raise ValueError("Couldn't find a proper position for the cut-in vehicle")
+    self._blocker_wp = blocker_wps[0]
+
+    # 任意の位置に駐車するため、サイドレーンは不要
+    parking_wp = self._blocker_wp
+
+    self.parking_slots.append(parking_wp.transform.location)
+
+    self._blocker_actor = CarlaDataProvider.request_new_actor(
+        'vehicle.*', parking_wp.transform, 'scenario no lights', attribute_filter={'base_type': 'car', 'generation': 2})
+    if not self._blocker_actor:
+        raise ValueError("Couldn't spawn the parked actor")
+    self._blocker_actor.apply_control(carla.VehicleControl(hand_brake=True))
+    self.other_actors.append(self._blocker_actor)
+
+    # 車両を指定した位置に直接配置
+    self._blocker_actor.set_location(parking_wp.transform.location)
+
+    collision_wps = self._wmap.get_waypoint(self._trigger_location).next(self._cut_in_distance)
+    if not collision_wps:
+        raise ValueError("Couldn't find a proper position for the cut-in vehicle")
+    self._collision_wp = collision_wps[0]
+
+    # 駐車位置の設定
+    parking_wp = self._collision_wp
+
+    self.parking_slots.append(parking_wp.transform.location)
+
+    self._parked_actor = CarlaDataProvider.request_new_actor(
+        'vehicle.*', parking_wp.transform, 'scenario', attribute_filter=self._bp_attributes)
+    if not self._parked_actor:
+        raise ValueError("Couldn't spawn the parked actor")
+    self.other_actors.append(self._parked_actor)
+
+    # 車両を指定した位置に直接配置
+    self._parked_actor.set_location(parking_wp.transform.location)
+
